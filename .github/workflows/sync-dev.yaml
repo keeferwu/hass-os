@@ -1,0 +1,33 @@
+name: Sync upstream dev
+
+on:
+  schedule:
+    # Daily at 03:00 UTC
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-dev
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync home-assistant/operating-system dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch upstream dev
+        run: |
+          git init -b dev sync
+          cd sync
+          git remote add upstream https://github.com/home-assistant/operating-system.git
+          git fetch upstream dev
+      - name: Push to origin dev (fast-forward)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd sync
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin refs/remotes/upstream/dev:refs/heads/dev
