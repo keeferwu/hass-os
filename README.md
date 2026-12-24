@@ -14,6 +14,17 @@ Home Assistant Operating System uses Docker as its container engine. By default 
 - Offline updates
 - Modular using Docker container engine
 
+## Local checkout
+
+```bash
+git clone https://github.com/keeferwu/hass-os.git
+cd hass-os
+git submodule update --init --recursive
+git config submodule.buildroot.ignore all
+```
+
+The last command hides local `buildroot` submodule pointer changes from `git status` and `git diff`.
+
 ## Supported hardware
 
 The list of supported hardware is defined by [ADR-0015](https://github.com/home-assistant/architecture/blob/master/adr/0015-home-assistant-os.md).
