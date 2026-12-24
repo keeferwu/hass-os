@@ -46,7 +46,11 @@ function prune_unused_firmware() {
     # Remove firmware which the kernel drivers never load. The per-driver logic
     # depends on how each driver requests its firmware and has been verified
     # for the kernel versions below only.
-    local validated_kernels=("6.18")
+    #
+    # 6.1: verified against the Orange Pi vendor BSP (linux-orangepi 6.1.99).
+    # Its rtw89 driver only requests the base rtw89/<chip>_fw.bin names
+    # (no _fw-N fallback counting), which matches what pruning keeps.
+    local validated_kernels=("6.18" "6.1")
     local kernel_dirs kernel declared_firmware
 
     if [ "${PRUNE_FIRMWARE:-true}" != "true" ]; then
