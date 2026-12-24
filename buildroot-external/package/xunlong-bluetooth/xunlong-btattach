@@ -1,0 +1,38 @@
+#!/bin/bash
+# Attach the AMPAK AP6611S (Synaptics SYN43711) Bluetooth HCI on UART7.
+#
+# The vendor rfkill driver (net/rfkill/rfkill-bt.c) registers the BT
+# rfkill device in blocked state, so the module is held in reset until
+# userspace unblocks it. Unblocking powers the module, pulses RTS and
+# arms the wake IRQ. hciattach then talks the Broadcom protocol and
+# picks up the SYN43711A0.hcd firmware from /lib/firmware (installed
+# by the ap6611s-firmware package).
+
+UART="/dev/ttyS7"
+SPEED="1500000"
+
+# Wait for the serial port to appear (uart7 driver probe)
+for _ in $(seq 1 50); do
+	[ -e "${UART}" ] && break
+	sleep 0.2
+done
+if [ ! -e "${UART}" ]; then
+	echo "xunlong-btattach: ${UART} not present" >&2
+	exit 1
+fi
+
+# Unblock the Bluetooth rfkill device
+for _ in $(seq 1 50); do
+	found=false
+	for dir in /sys/class/rfkill/rfkill*; do
+		[ -r "${dir}/type" ] || continue
+		if [ "$(cat "${dir}/type")" = "bluetooth" ]; then
+			echo 1 > "${dir}/state"
+			found=true
+		fi
+	done
+	"${found}" && break
+	sleep 0.2
+done
+
+exec hciattach -n -t 30 "${UART}" bcm43xx "${SPEED}" flow

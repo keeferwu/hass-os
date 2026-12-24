@@ -1,0 +1,10 @@
+config BR2_PACKAGE_XUNLONG_BLUETOOTH
+	bool "xunlong-bluetooth"
+	depends on BR2_PACKAGE_BLUEZ5_UTILS_TOOLS
+	select BR2_PACKAGE_BLUEZ5_UTILS_DEPRECATED
+	help
+	  Attach the onboard AP6611S (Synaptics SYN43711) Bluetooth
+	  module of Xunlong Orange Pi boards over UART7. Unblocks the
+	  vendor rfkill device and runs hciattach with the bcm43xx
+	  protocol. Requires the ap6611s-firmware package for the
+	  SYN43711A0.hcd firmware.

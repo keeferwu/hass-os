@@ -1,0 +1,15 @@
+[Unit]
+Description=Xunlong AP6611S Bluetooth HCI (UART7)
+ConditionPathExists=/dev/ttyS7
+After=systemd-udevd.service
+Before=bluetooth.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xunlong-btattach
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=90s
+
+[Install]
+WantedBy=haos-hardware.target
